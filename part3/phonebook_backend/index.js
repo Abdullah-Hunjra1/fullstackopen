@@ -1,4 +1,3 @@
-const mongoose = require('mongoose')
 const Person = require('./models/person')
 require('./utils/db')
 
