@@ -1,8 +1,3 @@
-// mongodb+srv://<db_username>:UZb4rrWJOkry54Fs@cluster22.gbiyumd.mongodb.net/
-
-// 4X4eqoctTCiF856n
-
-
 const mongoose = require('mongoose')
 
 const password = process.argv[2]
