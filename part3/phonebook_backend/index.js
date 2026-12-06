@@ -1,3 +1,5 @@
+const path = require('path')
+
 const cors = require('cors')
 const morgan = require('morgan')
 const express = require('express')
@@ -99,6 +101,9 @@ app.delete('/api/persons/:id', (request, response) => {
 
   response.status(204).end()
 })
+
+app.use(express.static(path.join(__dirname, 'dist')))
+
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3001
