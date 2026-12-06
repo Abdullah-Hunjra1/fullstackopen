@@ -96,23 +96,12 @@ app.delete('/api/persons/:id', (request, response) => {
   response.status(204).end()
 })
 
-app.post('/api/persons', (request, response) => {
-  const body = request.body
+if (require.main === module) {
+  const PORT = process.env.PORT || 3001
 
-  const person = {
-    id: String(Math.floor(Math.random() * 1000000)),
-    name: body.name,
-    number: body.number
-  }
-
-  persons = persons.concat(person)
-
-  response.json(person)
-})
-
-
-const PORT = process.env.PORT || 3001
-
-app.listen(PORT, () => {
+  app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
-})
+  })
+}
+
+module.exports = app
