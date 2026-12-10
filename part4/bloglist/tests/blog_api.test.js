@@ -11,6 +11,7 @@ const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
 const config = require('../utils/config')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -34,8 +35,18 @@ before(async () => {
 })
 
 beforeEach(async () => {
-    await Blog.deleteMany({})
-    await Blog.insertMany(initialBlogs)
+  await Blog.deleteMany({})
+  await User.deleteMany({})
+
+  await Blog.insertMany(initialBlogs)
+
+  const testUser = new User({
+    username: 'testuser',
+    name: 'Test User',
+    passwordHash: 'testpasswordhash',
+  })
+
+  await testUser.save()
 })
 
 test('blogs are returned as json', async () => {
