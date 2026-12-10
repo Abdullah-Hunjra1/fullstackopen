@@ -82,3 +82,45 @@ test('a valid blog can be added', async () => {
   const titles = response.body.map(blog => blog.title)
   assert(titles.includes('Testing with SuperTest'))
 })
+
+
+test('missing likes defaults to zero', async () => {
+  const newBlog = {
+    title: 'Blog without likes',
+    author: 'Test Author',
+    url: 'https://example.com/no-likes',
+  }
+
+  const response = await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+
+  assert.strictEqual(response.body.likes, 0)
+})
+
+test('missing title returns 400', async () => {
+  const newBlog = {
+    author: 'Test Author',
+    url: 'https://example.com/no-title',
+    likes: 5,
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(400)
+})
+
+test('missing url returns 400', async () => {
+  const newBlog = {
+    title: 'Blog without URL',
+    author: 'Test Author',
+    likes: 5,
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(400)
+})
