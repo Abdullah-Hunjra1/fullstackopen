@@ -1,0 +1,52 @@
+const {
+    test,
+    after,
+    before,
+    beforeEach,
+} = require('node:test')
+
+const assert = require('node:assert')
+const mongoose = require('mongoose')
+const supertest = require('supertest')
+const app = require('../app')
+const Blog = require('../models/blog')
+const config = require('../utils/config')
+
+const api = supertest(app)
+
+const initialBlogs = [
+    {
+        title: 'First blog',
+        author: 'Author One',
+        url: 'https://example.com/1',
+        likes: 5,
+    },
+    {
+        title: 'Second blog',
+        author: 'Author Two',
+        url: 'https://example.com/2',
+        likes: 10,
+    },
+]
+
+before(async () => {
+    await mongoose.connect(config.MONGODB_URL)
+})
+
+beforeEach(async () => {
+    await Blog.deleteMany({})
+    await Blog.insertMany(initialBlogs)
+})
+
+test('blogs are returned as json', async () => {
+  const response = await api
+    .get('/api/blogs')
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
+  assert.strictEqual(response.body.length, initialBlogs.length)
+})
+
+after(async () => {
+    await mongoose.connection.close()
+})
