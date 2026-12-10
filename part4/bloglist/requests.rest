@@ -1,12 +1,2 @@
-### Create a user
-POST http://localhost:3003/api/users
-Content-Type: application/json
-
-{
-  "username": "abd",
-  "name": "ABD",
-  "password": "secret123"
-}
-
-### Get all users
-GET http://localhost:3003/api/users
+### Get blogs with populated users
+GET http://localhost:3003/api/blogs
