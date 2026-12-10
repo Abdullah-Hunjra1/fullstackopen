@@ -1,8 +1,8 @@
 const {
-    test,
-    after,
-    before,
-    beforeEach,
+  test,
+  after,
+  before,
+  beforeEach,
 } = require('node:test')
 
 const assert = require('node:assert')
@@ -12,26 +12,28 @@ const app = require('../app')
 const Blog = require('../models/blog')
 const config = require('../utils/config')
 const User = require('../models/user')
+const jwt = require('jsonwebtoken')
 
 const api = supertest(app)
 
+let token
 const initialBlogs = [
-    {
-        title: 'First blog',
-        author: 'Author One',
-        url: 'https://example.com/1',
-        likes: 5,
-    },
-    {
-        title: 'Second blog',
-        author: 'Author Two',
-        url: 'https://example.com/2',
-        likes: 10,
-    },
+  {
+    title: 'First blog',
+    author: 'Author One',
+    url: 'https://example.com/1',
+    likes: 5,
+  },
+  {
+    title: 'Second blog',
+    author: 'Author Two',
+    url: 'https://example.com/2',
+    likes: 10,
+  },
 ]
 
 before(async () => {
-    await mongoose.connect(config.MONGODB_URL)
+  await mongoose.connect(config.MONGODB_URL)
 })
 
 beforeEach(async () => {
@@ -46,7 +48,12 @@ beforeEach(async () => {
     passwordHash: 'testpasswordhash',
   })
 
-  await testUser.save()
+  const savedUser = await testUser.save()
+
+  token = jwt.sign(
+    { username: savedUser.username, id: savedUser._id },
+    config.JWT_SECRET
+  )
 })
 
 test('blogs are returned as json', async () => {
@@ -68,7 +75,7 @@ test('blogs have id property instead of _id', async () => {
 })
 
 after(async () => {
-    await mongoose.connection.close()
+  await mongoose.connection.close()
 })
 
 
@@ -82,6 +89,7 @@ test('a valid blog can be added', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
     .expect('Content-Type', /application\/json/)
@@ -104,10 +112,25 @@ test('missing likes defaults to zero', async () => {
 
   const response = await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
 
   assert.strictEqual(response.body.likes, 0)
+})
+
+test('blog creation fails with status 401 if token is not provided', async () => {
+  const newBlog = {
+    title: 'New Blog',
+    author: 'Test Author',
+    url: 'https://example.com/new',
+    likes: 5,
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(401)
 })
 
 test('missing title returns 400', async () => {
@@ -119,6 +142,7 @@ test('missing title returns 400', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(400)
 })
@@ -132,6 +156,7 @@ test('missing url returns 400', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(400)
 })

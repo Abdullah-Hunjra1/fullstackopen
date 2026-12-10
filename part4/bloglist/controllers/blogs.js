@@ -1,6 +1,8 @@
 const User = require('../models/user')
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
+const jwt = require('jsonwebtoken')
+const config = require('../utils/config')
 
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user')
@@ -10,18 +12,35 @@ blogsRouter.get('/', async (request, response) => {
 blogsRouter.post('/', async (request, response) => {
   const body = request.body
 
-  if (!body.title || !body.url) {
-    return response.status(400).json({
-      error: 'title or url missing',
-    })
+  // Verify token
+  const authorization = request.get('authorization')
+
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return response.status(401).json({ error: 'token missing' })
   }
 
-  const user = await User.findOne({})
+  let decodedToken
+
+  try {
+    const token = authorization.replace('Bearer ', '')
+    decodedToken = jwt.verify(token, config.JWT_SECRET)
+  } catch {
+    return response.status(401).json({ error: 'token invalid' })
+  }
+
+  if (!decodedToken.id) {
+    return response.status(401).json({ error: 'token invalid' })
+  }
+
+  // Find user from token
+  const user = await User.findById(decodedToken.id)
 
   if (!user) {
-    return response.status(400).json({
-      error: 'no users found',
-    })
+    return response.status(401).json({ error: 'user not found' })
+  }
+
+  if (!body.title || !body.url) {
+    return response.status(400).json({ error: 'title or url missing' })
   }
 
   const blog = new Blog({
