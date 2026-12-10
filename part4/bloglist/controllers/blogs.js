@@ -53,7 +53,33 @@ blogsRouter.post('/', async (request, response) => {
 
 // DELETE a blog
 blogsRouter.delete('/:id', async (request, response) => {
+
+  let decodedToken
+
+  try {
+    decodedToken = jwt.verify(request.token, config.JWT_SECRET)
+  } catch {
+    return response.status(401).json({ error: 'token invalid' })
+  }
+
+  if (!decodedToken.id) {
+    return response.status(401).json({ error: 'token invalid' })
+  }
+
+  const blog = await Blog.findById(request.params.id)
+
+  if (!blog) {
+    return response.status(404).end()
+  }
+
+  if (!blog.user || blog.user.toString() !== decodedToken.id) {
+    return response.status(403).json({
+      error: 'only the creator can delete this blog',
+    })
+  }
+
   await Blog.findByIdAndDelete(request.params.id)
+
   response.status(204).end()
 })
 

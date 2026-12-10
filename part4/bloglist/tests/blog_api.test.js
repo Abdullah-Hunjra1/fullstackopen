@@ -162,26 +162,66 @@ test('missing url returns 400', async () => {
 })
 
 
-test('a blog can be deleted', async () => {
+test('a blog can be deleted by its creator', async () => {
   const blogsAtStart = await api.get('/api/blogs')
   const blogToDelete = blogsAtStart.body[0]
 
+  // Create a blog belonging to the test user
+  const newBlog = {
+    title: 'Blog to delete',
+    author: 'Test Author',
+    url: 'https://example.com/delete',
+    likes: 5,
+  }
+
+  const createdBlog = await api
+    .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
+    .send(newBlog)
+    .expect(201)
+
   await api
-    .delete(`/api/blogs/${blogToDelete.id}`)
+    .delete(`/api/blogs/${createdBlog.body.id}`)
+    .set('Authorization', `Bearer ${token}`)
     .expect(204)
 
   const blogsAfterDelete = await api.get('/api/blogs')
 
   assert.strictEqual(
     blogsAfterDelete.body.length,
-    initialBlogs.length - 1
+    blogsAtStart.body.length
   )
-
-  const ids = blogsAfterDelete.body.map(blog => blog.id)
-
-  assert(!ids.includes(blogToDelete.id))
 })
 
+test('a blog cannot be deleted by a different user', async () => {
+  const blogsAtStart = await api.get('/api/blogs')
+  const blogToDelete = blogsAtStart.body[0]
+
+  const anotherUser = new User({
+    username: 'anotheruser',
+    name: 'Another User',
+    passwordHash: 'passwordhash',
+  })
+
+  const savedUser = await anotherUser.save()
+
+  const anotherToken = jwt.sign(
+    { username: savedUser.username, id: savedUser._id },
+    config.JWT_SECRET
+  )
+
+  await api
+    .delete(`/api/blogs/${blogToDelete.id}`)
+    .set('Authorization', `Bearer ${anotherToken}`)
+    .expect(403)
+
+  const blogsAfterDelete = await api.get('/api/blogs')
+
+  assert.strictEqual(
+    blogsAfterDelete.body.length,
+    blogsAtStart.body.length
+  )
+})
 
 test('a blog likes can be updated', async () => {
   const blogsAtStart = await api.get('/api/blogs')
@@ -201,4 +241,13 @@ test('a blog likes can be updated', async () => {
     response.body.likes,
     blogToUpdate.likes + 10
   )
+})
+
+test('deleting a blog fails with status 401 if token is missing', async () => {
+  const blogs = await api.get('/api/blogs')
+  const blogToDelete = blogs.body[0]
+
+  await api
+    .delete(`/api/blogs/${blogToDelete.id}`)
+    .expect(401)
 })
