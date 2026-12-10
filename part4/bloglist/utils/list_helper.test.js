@@ -50,3 +50,33 @@ describe('total likes', () => {
     assert.strictEqual(result, 0)
   })
 })
+
+
+describe('favorite blog', () => {
+  const blogs = [
+    {
+      title: 'First blog',
+      author: 'Author One',
+      url: 'https://example.com/1',
+      likes: 5,
+    },
+    {
+      title: 'Second blog',
+      author: 'Author Two',
+      url: 'https://example.com/2',
+      likes: 10,
+    },
+    {
+      title: 'Third blog',
+      author: 'Author Three',
+      url: 'https://example.com/3',
+      likes: 7,
+    },
+  ]
+
+  test('returns the blog with the most likes', () => {
+    const result = listHelper.favoriteBlog(blogs)
+
+    assert.deepStrictEqual(result, blogs[1])
+  })
+})
