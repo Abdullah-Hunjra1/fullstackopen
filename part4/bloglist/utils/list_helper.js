@@ -14,8 +14,26 @@ const favoriteBlog = (blogs) => {
   })
 }
 
+
+const mostBlogs = (blogs) => {
+  const authorCounts = blogs.reduce((result, blog) => {
+    result[blog.author] = (result[blog.author] || 0) + 1
+    return result
+  }, {})
+
+  const [author, count] = Object.entries(authorCounts)
+    .reduce((most, current) => current[1] > most[1] ? current : most)
+
+  return {
+    author,
+    blogs: count,
+  }
+}
+
 module.exports = {
   dummy,
   totalLikes,
   favoriteBlog,
+  mostBlogs,
 }
+

@@ -80,3 +80,42 @@ describe('favorite blog', () => {
     assert.deepStrictEqual(result, blogs[1])
   })
 })
+
+
+describe('most blogs', () => {
+  const blogs = [
+    {
+      title: 'First blog',
+      author: 'Robert C. Martin',
+      url: 'https://example.com/1',
+      likes: 5,
+    },
+    {
+      title: 'Second blog',
+      author: 'Robert C. Martin',
+      url: 'https://example.com/2',
+      likes: 10,
+    },
+    {
+      title: 'Third blog',
+      author: 'Edsger W. Dijkstra',
+      url: 'https://example.com/3',
+      likes: 7,
+    },
+    {
+      title: 'Fourth blog',
+      author: 'Robert C. Martin',
+      url: 'https://example.com/4',
+      likes: 3,
+    },
+  ]
+
+  test('returns the author with the most blogs', () => {
+    const result = listHelper.mostBlogs(blogs)
+
+    assert.deepStrictEqual(result, {
+      author: 'Robert C. Martin',
+      blogs: 3,
+    })
+  })
+})
