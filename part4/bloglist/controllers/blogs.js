@@ -1,8 +1,9 @@
 const User = require('../models/user')
-const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const jwt = require('jsonwebtoken')
 const config = require('../utils/config')
+
+const blogsRouter = require('express').Router()
 
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user')
@@ -12,18 +13,10 @@ blogsRouter.get('/', async (request, response) => {
 blogsRouter.post('/', async (request, response) => {
   const body = request.body
 
-  // Verify token
-  const authorization = request.get('authorization')
-
-  if (!authorization || !authorization.startsWith('Bearer ')) {
-    return response.status(401).json({ error: 'token missing' })
-  }
-
   let decodedToken
 
   try {
-    const token = authorization.replace('Bearer ', '')
-    decodedToken = jwt.verify(token, config.JWT_SECRET)
+    decodedToken = jwt.verify(request.token, config.JWT_SECRET)
   } catch {
     return response.status(401).json({ error: 'token invalid' })
   }
@@ -32,7 +25,6 @@ blogsRouter.post('/', async (request, response) => {
     return response.status(401).json({ error: 'token invalid' })
   }
 
-  // Find user from token
   const user = await User.findById(decodedToken.id)
 
   if (!user) {
@@ -62,7 +54,6 @@ blogsRouter.post('/', async (request, response) => {
 // DELETE a blog
 blogsRouter.delete('/:id', async (request, response) => {
   await Blog.findByIdAndDelete(request.params.id)
-
   response.status(204).end()
 })
 
