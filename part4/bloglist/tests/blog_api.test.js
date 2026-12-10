@@ -47,6 +47,15 @@ test('blogs are returned as json', async () => {
   assert.strictEqual(response.body.length, initialBlogs.length)
 })
 
+test('blogs have id property instead of _id', async () => {
+  const response = await api.get('/api/blogs')
+
+  const blogs = response.body
+
+  assert.ok(blogs[0].id)
+  assert.strictEqual(blogs[0]._id, undefined)
+})
+
 after(async () => {
     await mongoose.connection.close()
 })
