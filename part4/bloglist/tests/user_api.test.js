@@ -6,6 +6,7 @@ const User = require('../models/user')
 const config = require('../utils/config')
 const { before, beforeEach, after, test } = require('node:test')
 const assert = require('node:assert')
+const bcrypt = require('bcrypt')
 
 const api = supertest(app)
 
@@ -80,4 +81,58 @@ test('username must be unique', async () => {
   await api.post('/api/users').send(user).expect(201)
 
   await api.post('/api/users').send(user).expect(400)
+})
+
+
+
+test('login succeeds with correct credentials', async () => {
+  const passwordHash = await bcrypt.hash('secret123', 10)
+
+  const user = new User({
+    username: 'loginuser',
+    name: 'Login User',
+    passwordHash,
+  })
+
+  await user.save()
+
+  const response = await api
+    .post('/api/login')
+    .send({
+      username: 'loginuser',
+      password: 'secret123',
+    })
+    .expect(200)
+
+  assert(response.body.token)
+  assert.strictEqual(response.body.username, 'loginuser')
+  assert.strictEqual(response.body.name, 'Login User')
+})
+
+test('login fails with incorrect password', async () => {
+  const passwordHash = await bcrypt.hash('secret123', 10)
+
+  await new User({
+    username: 'loginuser',
+    name: 'Login User',
+    passwordHash,
+  }).save()
+
+  await api
+    .post('/api/login')
+    .send({
+      username: 'loginuser',
+      password: 'wrongpassword',
+    })
+    .expect(401)
+})
+
+test('login fails with unknown username', async () => {
+  await api
+    .post('/api/login')
+    .send({
+      username: 'unknownuser',
+      password: 'secret123',
+    })
+    .expect(401)
 })
