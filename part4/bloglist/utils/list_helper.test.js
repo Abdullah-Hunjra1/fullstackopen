@@ -119,3 +119,41 @@ describe('most blogs', () => {
     })
   })
 })
+
+describe('most likes', () => {
+  const blogs = [
+    {
+      title: 'First blog',
+      author: 'Robert C. Martin',
+      url: 'https://example.com/1',
+      likes: 5,
+    },
+    {
+      title: 'Second blog',
+      author: 'Edsger W. Dijkstra',
+      url: 'https://example.com/2',
+      likes: 10,
+    },
+    {
+      title: 'Third blog',
+      author: 'Edsger W. Dijkstra',
+      url: 'https://example.com/3',
+      likes: 7,
+    },
+    {
+      title: 'Fourth blog',
+      author: 'Robert C. Martin',
+      url: 'https://example.com/4',
+      likes: 3,
+    },
+  ]
+
+  test('returns the author with the most likes', () => {
+    const result = listHelper.mostLikes(blogs)
+
+    assert.deepStrictEqual(result, {
+      author: 'Edsger W. Dijkstra',
+      likes: 17,
+    })
+  })
+})
