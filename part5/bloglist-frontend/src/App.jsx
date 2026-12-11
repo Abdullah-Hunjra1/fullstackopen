@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
+import BlogForm from './components/BlogForm'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -11,9 +12,7 @@ const App = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
+
   const [notification, setNotification] = useState(null)
   const [notificationType, setNotificationType] = useState('success')
   const [showBlogForm, setShowBlogForm] = useState(false)
@@ -88,15 +87,7 @@ const App = () => {
     setUser(null)
   }
 
-  const handleCreateBlog = async (event) => {
-    event.preventDefault()
-
-    const newBlog = {
-      title,
-      author,
-      url,
-    }
-
+  const handleCreateBlog = async (newBlog) => {
     try {
       const createdBlog = await blogService.create(
         newBlog,
@@ -104,17 +95,17 @@ const App = () => {
       )
 
       setBlogs(blogs.concat(createdBlog))
-      setTitle('')
-      setAuthor('')
-      setUrl('')
       setShowBlogForm(false)
 
       showNotification(
         `A new blog "${createdBlog.title}" by ${createdBlog.author} added`,
         'success'
       )
+
+      return true
     } catch {
       showNotification('Creating blog failed', 'error')
+      return false
     }
   }
 
@@ -148,40 +139,10 @@ const App = () => {
       )}
 
       {showBlogForm && (
-        <div>
-          <h3>Create new blog</h3>
-
-          <form onSubmit={handleCreateBlog}>
-            <div>
-              title
-              <input
-                value={title}
-                onChange={({ target }) => setTitle(target.value)}
-              />
-            </div>
-
-            <div>
-              author
-              <input
-                value={author}
-                onChange={({ target }) => setAuthor(target.value)}
-              />
-            </div>
-
-            <div>
-              url
-              <input
-                value={url}
-                onChange={({ target }) => setUrl(target.value)}
-              />
-            </div>
-
-            <button type="submit">create</button>
-            <button type="button" onClick={() => setShowBlogForm(false)}>
-              cancel
-            </button>
-          </form>
-        </div>
+        <BlogForm
+          createBlog={handleCreateBlog}
+          cancel={() => setShowBlogForm(false)}
+        />
       )}
 
       {blogs.map(blog =>
