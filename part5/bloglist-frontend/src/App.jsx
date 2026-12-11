@@ -11,6 +11,15 @@ const App = () => {
   const [user, setUser] = useState(null)
 
   useEffect(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedBloglistUser')
+
+    if (loggedUserJSON) {
+      const user = JSON.parse(loggedUserJSON)
+      setUser(user)
+    }
+  }, [])
+
+  useEffect(() => {
     blogService.getAll().then(blogs => {
       setBlogs(blogs)
     })
@@ -26,6 +35,10 @@ const App = () => {
       })
 
       setUser(loggedInUser)
+      window.localStorage.setItem(
+        'loggedBloglistUser',
+        JSON.stringify(loggedInUser)
+      )
       setUsername('')
       setPassword('')
     } catch {
@@ -62,11 +75,19 @@ const App = () => {
     )
   }
 
+  const handleLogout = () => {
+    window.localStorage.removeItem('loggedBloglistUser')
+    setUser(null)
+  }
+
   return (
     <div>
       <h2>blogs</h2>
 
-      <p>{user.name} logged in</p>
+      <p>
+        {user.name} logged in
+        <button onClick={handleLogout}>logout</button>
+      </p>
 
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
