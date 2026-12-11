@@ -4,6 +4,8 @@ import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
+import Notification from './components/Notification'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
@@ -12,6 +14,8 @@ const App = () => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
+  const [notification, setNotification] = useState(null)
+  const [notificationType, setNotificationType] = useState('success')
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBloglistUser')
@@ -99,18 +103,36 @@ const App = () => {
       )
 
       setBlogs(blogs.concat(createdBlog))
-
       setTitle('')
       setAuthor('')
       setUrl('')
+
+      showNotification(
+        `A new blog "${createdBlog.title}" by ${createdBlog.author} added`,
+        'success'
+      )
     } catch {
-      console.log('Creating blog failed')
+      showNotification('Creating blog failed', 'error')
     }
+  }
+
+  const showNotification = (message, type = 'success') => {
+    setNotification(message)
+    setNotificationType(type)
+
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
   }
 
   return (
     <div>
       <h2>blogs</h2>
+
+      <Notification
+        message={notification}
+        type={notificationType}
+      />
 
       <p>
         {user.name} logged in
