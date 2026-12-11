@@ -16,6 +16,7 @@ const App = () => {
   const [url, setUrl] = useState('')
   const [notification, setNotification] = useState(null)
   const [notificationType, setNotificationType] = useState('success')
+  const [showBlogForm, setShowBlogForm] = useState(false)
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBloglistUser')
@@ -106,6 +107,7 @@ const App = () => {
       setTitle('')
       setAuthor('')
       setUrl('')
+      setShowBlogForm(false)
 
       showNotification(
         `A new blog "${createdBlog.title}" by ${createdBlog.author} added`,
@@ -139,35 +141,48 @@ const App = () => {
         <button onClick={handleLogout}>logout</button>
       </p>
 
-      <h3>Create new blog</h3>
+      {!showBlogForm && (
+        <button onClick={() => setShowBlogForm(true)}>
+          create new blog
+        </button>
+      )}
 
-      <form onSubmit={handleCreateBlog}>
+      {showBlogForm && (
         <div>
-          title
-          <input
-            value={title}
-            onChange={({ target }) => setTitle(target.value)}
-          />
-        </div>
+          <h3>Create new blog</h3>
 
-        <div>
-          author
-          <input
-            value={author}
-            onChange={({ target }) => setAuthor(target.value)}
-          />
-        </div>
+          <form onSubmit={handleCreateBlog}>
+            <div>
+              title
+              <input
+                value={title}
+                onChange={({ target }) => setTitle(target.value)}
+              />
+            </div>
 
-        <div>
-          url
-          <input
-            value={url}
-            onChange={({ target }) => setUrl(target.value)}
-          />
-        </div>
+            <div>
+              author
+              <input
+                value={author}
+                onChange={({ target }) => setAuthor(target.value)}
+              />
+            </div>
 
-        <button type="submit">create</button>
-      </form>
+            <div>
+              url
+              <input
+                value={url}
+                onChange={({ target }) => setUrl(target.value)}
+              />
+            </div>
+
+            <button type="submit">create</button>
+            <button type="button" onClick={() => setShowBlogForm(false)}>
+              cancel
+            </button>
+          </form>
+        </div>
+      )}
 
       {blogs.map(blog =>
         <Blog key={blog.id} blog={blog} />
