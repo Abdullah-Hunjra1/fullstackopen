@@ -78,7 +78,7 @@ blogsRouter.put('/:id', async (request, response) => {
       new: true,
       runValidators: true,
     }
-  )
+  ).populate('user')
 
   if (!updatedBlog) {
     return response.status(404).end()
