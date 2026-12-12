@@ -67,5 +67,30 @@ describe('Blog app', () => {
                 page.locator('.blog-summary').filter({ hasText: 'Learning Playwright' })
             ).toBeVisible()
         })
+
+
+        test('a blog can be liked', async ({ page }) => {
+            await page.getByRole('button', { name: 'create new blog' }).click()
+
+            await page.locator('input').nth(0).fill('Blog for Likes')
+            await page.locator('input').nth(1).fill('Abdullah')
+            await page.locator('input').nth(2).fill('https://example.com')
+
+            await page.getByRole('button', { name: 'create', exact: true }).click()
+
+            const blog = page.locator('.blog').filter({
+                hasText: 'Blog for Likes',
+            })
+
+            await expect(blog).toBeVisible()
+
+            await blog.getByRole('button', { name: 'view' }).click()
+
+            await expect(blog.locator('.blog-details')).toContainText('likes 0')
+
+            await blog.getByRole('button', { name: 'like' }).click()
+
+            await expect(blog.locator('.blog-details')).toContainText('likes 1')
+        })
     })
 })
