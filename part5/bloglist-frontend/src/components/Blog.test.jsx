@@ -2,6 +2,7 @@
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { vi } from 'vitest'
 import Blog from './Blog'
 
 
@@ -49,4 +50,33 @@ test('renders URL and likes when view button is clicked', async () => {
 
   expect(screen.getByText('https://example.com')).toBeInTheDocument()
   expect(screen.getByText('likes 5')).toBeInTheDocument()
+})
+
+
+
+test('calls event handler twice when like button is clicked twice', async () => {
+  const blog = {
+    title: 'React Testing',
+    author: 'Abdullah',
+    url: 'https://example.com',
+    likes: 5,
+    user: {
+      name: 'Abdullah',
+      username: 'abdullah',
+    },
+  }
+
+  const mockHandler = vi.fn()
+  const user = userEvent.setup()
+
+  render(<Blog blog={blog} onLike={mockHandler} />)
+
+  await user.click(screen.getByText('view'))
+
+  const likeButton = screen.getByText('like')
+
+  await user.click(likeButton)
+  await user.click(likeButton)
+
+  expect(mockHandler).toHaveBeenCalledTimes(2)
 })
