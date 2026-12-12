@@ -23,4 +23,15 @@ const update = async (id, blog) => {
   return response.data
 }
 
-export default { getAll, create, update }
+const remove = async (id, token) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+
+  const response = await axios.delete(`${baseUrl}/${id}`, config)
+  return response.data
+}
+
+export default { getAll, create, update, remove }

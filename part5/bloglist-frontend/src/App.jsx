@@ -130,6 +130,29 @@ const App = () => {
     }
   }
 
+  const handleDelete = async (blog) => {
+    const confirmDelete = window.confirm(
+      `Remove blog "${blog.title}" by ${blog.author}?`
+    )
+
+    if (!confirmDelete) {
+      return
+    }
+
+    try {
+      await blogService.remove(blog.id, user.token)
+
+      setBlogs(blogs.filter(b => b.id !== blog.id))
+
+      showNotification(
+        `Blog "${blog.title}" removed`,
+        'success'
+      )
+    } catch {
+      showNotification('Deleting blog failed', 'error')
+    }
+  }
+
   const showNotification = (message, type = 'success') => {
     setNotification(message)
     setNotificationType(type)
@@ -166,13 +189,17 @@ const App = () => {
         />
       )}
 
-      {blogs.map(blog =>
-        <Blog
-          key={blog.id}
-          blog={blog}
-          onLike={handleLike}
-        />
-      )}
+      {[...blogs]
+        .sort((a, b) => b.likes - a.likes)
+        .map(blog =>
+          <Blog
+            key={blog.id}
+            blog={blog}
+            onLike={handleLike}
+            onDelete={handleDelete}
+            currentUser={user}
+          />
+        )}
     </div>
   )
 }
