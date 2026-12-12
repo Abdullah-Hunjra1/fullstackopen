@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Blog = ({ blog }) => {
+const Blog = ({ blog, onLike }) => {
   const [showDetails, setShowDetails] = useState(false)
 
   const blogStyle = {
@@ -22,10 +22,11 @@ const Blog = ({ blog }) => {
       {showDetails && (
         <div>
           <p>{blog.url}</p>
-          <p>likes {blog.likes}</p>
+          <p>
+            likes {blog.likes}
+            <button onClick={() => onLike(blog)}>like</button>
+          </p>
           <p>{blog.user?.name}</p>
-
-          <button>like</button>
         </div>
       )}
     </div>

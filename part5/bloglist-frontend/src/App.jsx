@@ -109,6 +109,27 @@ const App = () => {
     }
   }
 
+  const handleLike = async (blog) => {
+    const updatedBlogData = {
+      ...blog,
+      user: blog.user.id || blog.user._id,
+      likes: blog.likes + 1,
+    }
+
+    try {
+      const updatedBlog = await blogService.update(
+        blog.id,
+        updatedBlogData
+      )
+
+      setBlogs(blogs.map(b =>
+        b.id === blog.id ? updatedBlog : b
+      ))
+    } catch (error) {
+      console.log('Updating blog failed', error)
+    }
+  }
+
   const showNotification = (message, type = 'success') => {
     setNotification(message)
     setNotificationType(type)
@@ -146,7 +167,11 @@ const App = () => {
       )}
 
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog
+          key={blog.id}
+          blog={blog}
+          onLike={handleLike}
+        />
       )}
     </div>
   )
