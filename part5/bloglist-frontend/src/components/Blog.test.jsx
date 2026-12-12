@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import Blog from './Blog'
+import BlogForm from './BlogForm'
 
 
 test('renders blog title and author, but not URL or likes by default', () => {
@@ -79,4 +80,28 @@ test('calls event handler twice when like button is clicked twice', async () => 
   await user.click(likeButton)
 
   expect(mockHandler).toHaveBeenCalledTimes(2)
+})
+
+
+
+
+test('calls createBlog handler with correct details when a new blog is created', async () => {
+  const createBlog = vi.fn().mockResolvedValue(true)
+  const user = userEvent.setup()
+
+  render(<BlogForm createBlog={createBlog} cancel={() => {}} />)
+
+  const inputs = screen.getAllByRole('textbox')
+
+  await user.type(inputs[0], 'React Testing')
+  await user.type(inputs[1], 'Abdullah')
+  await user.type(inputs[2], 'https://example.com')
+
+  await user.click(screen.getByText('create'))
+
+  expect(createBlog).toHaveBeenCalledWith({
+    title: 'React Testing',
+    author: 'Abdullah',
+    url: 'https://example.com',
+  })
 })
