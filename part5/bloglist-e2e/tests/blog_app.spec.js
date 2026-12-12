@@ -92,5 +92,28 @@ describe('Blog app', () => {
 
             await expect(blog.locator('.blog-details')).toContainText('likes 1')
         })
+
+
+        test('the owner can delete a blog', async ({ page }) => {
+            await page.getByRole('button', { name: 'create new blog' }).click()
+
+            await page.locator('input').nth(0).fill('Blog to Delete')
+            await page.locator('input').nth(1).fill('Abdullah')
+            await page.locator('input').nth(2).fill('https://example.com')
+
+            await page.getByRole('button', { name: 'create', exact: true }).click()
+
+            const blog = page.locator('.blog').filter({
+                hasText: 'Blog to Delete',
+            })
+
+            await blog.getByRole('button', { name: 'view' }).click()
+
+            page.on('dialog', dialog => dialog.accept())
+
+            await blog.getByRole('button', { name: 'remove' }).click()
+
+            await expect(blog).toHaveCount(0)
+        })
     })
 })
