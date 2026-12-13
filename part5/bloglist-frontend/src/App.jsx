@@ -18,6 +18,73 @@ import styled from 'styled-components'
 
 
 
+
+const Navigation = styled.nav`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 5%;
+  background: #fffefa;
+  border-bottom: 1px solid #e5e3da;
+
+  @media (max-width: 600px) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+`
+
+const NavLinks = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+`
+
+const NavLink = styled(Link)`
+  color: #454b44;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 150ms ease;
+
+  &:hover {
+    color: #315b40;
+  }
+`
+
+const NavAccount = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: #686d65;
+  font-size: 13px;
+
+  strong {
+    color: #292d29;
+    font-weight: 600;
+  }
+`
+
+const NavButton = styled.button`
+  padding: 8px 15px;
+  color: #315b40;
+  background: transparent;
+  border: 1px solid #315b40;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 150ms ease, color 150ms ease;
+
+  &:hover {
+    color: #fff;
+    background: #315b40;
+  }
+`
+
+
 const FormCard = styled.section`
   width: min(100% - 32px, 440px);
   margin: 64px auto;
@@ -278,19 +345,32 @@ const App = () => {
 
   return (
     <div>
-      <nav>
-        <Link to="/">blogs</Link>{' '}
 
-        {user ? (
-          <>
-            <Link to="/add">create new blog</Link>{' '}
-            {user.name} logged in{' '}
-            <button onClick={handleLogout}>logout</button>
-          </>
-        ) : (
-          <Link to="/login">login</Link>
-        )}
-      </nav>
+      <Navigation>
+        <NavLinks>
+          <NavLink to="/">Blogs</NavLink>
+
+          {user && (
+            <NavLink to="/add">Create new blog</NavLink>
+          )}
+        </NavLinks>
+
+        <NavAccount>
+          {user ? (
+            <>
+              <span>
+                <strong>{user.name}</strong> logged in
+              </span>
+              <NavButton onClick={handleLogout}>
+                Logout
+              </NavButton>
+            </>
+          ) : (
+            <NavLink to="/login">Login</NavLink>
+          )}
+        </NavAccount>
+      </Navigation>
+
 
       <Notification
         message={notification}
