@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom'
 
 import Blog from './components/Blog'
+import BlogDetails from './components/BlogDetails'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
@@ -48,6 +49,7 @@ const LoginForm = ({
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
+  const [blogsLoaded, setBlogsLoaded] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
@@ -68,6 +70,10 @@ const App = () => {
   useEffect(() => {
     blogService.getAll().then(blogs => {
       setBlogs(blogs)
+      setBlogsLoaded(true)
+    }).catch(error => {
+      console.error('Fetching blogs failed', error)
+      setBlogsLoaded(true)
     })
   }, [])
 
@@ -97,7 +103,6 @@ const App = () => {
       setUser(loggedInUser)
       setUsername('')
       setPassword('')
-
       navigate('/')
     } catch {
       showNotification('Wrong username or password', 'error')
@@ -111,6 +116,8 @@ const App = () => {
   }
 
   const handleLike = async (blog) => {
+    if (!user) return
+
     const updatedBlogData = {
       ...blog,
       user: blog.user.id || blog.user._id,
@@ -132,13 +139,13 @@ const App = () => {
   }
 
   const handleDelete = async (blog) => {
+    if (!user) return
+
     const confirmDelete = window.confirm(
       `Remove blog "${blog.title}" by ${blog.author}?`
     )
 
-    if (!confirmDelete) {
-      return
-    }
+    if (!confirmDelete) return
 
     try {
       await blogService.remove(blog.id, user.token)
@@ -195,6 +202,19 @@ const App = () => {
                 />
               ))}
             </div>
+          }
+        />
+
+        <Route
+          path="/blogs/:id"
+          element={
+            <BlogDetails
+              blogs={blogs}
+              blogsLoaded={blogsLoaded}
+              currentUser={user}
+              onLike={handleLike}
+              onDelete={handleDelete}
+            />
           }
         />
 
