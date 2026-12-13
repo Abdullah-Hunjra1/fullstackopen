@@ -1,76 +1,119 @@
+
 /* eslint-disable no-undef */
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
+
 import Blog from './Blog'
 import BlogForm from './BlogForm'
 
+const blog = {
+  id: '123',
+  title: 'React Testing',
+  author: 'Abdullah',
+  url: 'https://example.com',
+  likes: 5,
+  user: {
+    name: 'Abdullah',
+    username: 'abdullah',
+  },
+}
+
+const loggedInUser = {
+  name: 'Abdullah',
+  username: 'abdullah',
+}
+
+const anotherUser = {
+  name: 'Other User',
+  username: 'otheruser',
+}
+
+const renderBlog = (props = {}) => {
+  return render(
+    <MemoryRouter>
+      <Blog
+        blog={blog}
+        onLike={vi.fn()}
+        onDelete={vi.fn()}
+        {...props}
+      />
+    </MemoryRouter>
+  )
+}
 
 test('renders blog title and author, but not URL or likes by default', () => {
-  const blog = {
-    title: 'React Testing',
-    author: 'Abdullah',
-    url: 'https://example.com',
-    likes: 5,
-    user: {
-      name: 'Abdullah',
-      username: 'abdullah',
-    },
-  }
+  renderBlog()
 
-  render(<Blog blog={blog} />)
+  expect(
+    screen.getByRole('link', { name: 'React Testing' })
+  ).toBeInTheDocument()
 
-  const title = screen.getByText('React Testing Abdullah')
-  expect(title).toBeInTheDocument()
+  expect(screen.getByText('Abdullah')).toBeInTheDocument()
 
-  expect(screen.queryByText('https://example.com')).not.toBeInTheDocument()
-  expect(screen.queryByText('likes 5')).not.toBeInTheDocument()
+  expect(
+    screen.queryByText('https://example.com')
+  ).not.toBeInTheDocument()
+
+  expect(
+    screen.queryByText('likes 5')
+  ).not.toBeInTheDocument()
 })
 
-
-
-test('renders URL and likes when view button is clicked', async () => {
-  const blog = {
-    title: 'React Testing',
-    author: 'Abdullah',
-    url: 'https://example.com',
-    likes: 5,
-    user: {
-      name: 'Abdullah',
-      username: 'abdullah',
-    },
-  }
-
+test('shows blog details and likes to unauthenticated users without buttons', async () => {
   const user = userEvent.setup()
 
-  render(<Blog blog={blog} />)
+  renderBlog()
 
-  const viewButton = screen.getByText('view')
-  await user.click(viewButton)
+  await user.click(screen.getByText('view'))
 
   expect(screen.getByText('https://example.com')).toBeInTheDocument()
   expect(screen.getByText('likes 5')).toBeInTheDocument()
+  expect(screen.getAllByText('Abdullah')).toHaveLength(2)
+
+  expect(screen.queryByText('like')).not.toBeInTheDocument()
+  expect(screen.queryByText('remove')).not.toBeInTheDocument()
 })
 
-
-
-test('calls event handler twice when like button is clicked twice', async () => {
-  const blog = {
-    title: 'React Testing',
-    author: 'Abdullah',
-    url: 'https://example.com',
-    likes: 5,
-    user: {
-      name: 'Abdullah',
-      username: 'abdullah',
-    },
-  }
-
-  const mockHandler = vi.fn()
+test('shows like button but not remove button to logged-in non-owner', async () => {
   const user = userEvent.setup()
 
-  render(<Blog blog={blog} onLike={mockHandler} />)
+  renderBlog({
+    currentUser: anotherUser,
+  })
+
+  await user.click(screen.getByText('view'))
+
+  expect(screen.getByText('https://example.com')).toBeInTheDocument()
+  expect(screen.getByText('likes 5')).toBeInTheDocument()
+
+  expect(screen.getByText('like')).toBeInTheDocument()
+  expect(screen.queryByText('remove')).not.toBeInTheDocument()
+})
+
+test('shows like and remove buttons to the blog creator', async () => {
+  const user = userEvent.setup()
+
+  renderBlog({
+    currentUser: loggedInUser,
+  })
+
+  await user.click(screen.getByText('view'))
+
+  expect(screen.getByText('like')).toBeInTheDocument()
+  expect(screen.getByText('remove')).toBeInTheDocument()
+})
+
+test('calls event handler twice when like button is clicked twice', async () => {
+  const onLike = vi.fn()
+  const user = userEvent.setup()
+
+  renderBlog({
+    currentUser: anotherUser,
+    onLike,
+  })
 
   await user.click(screen.getByText('view'))
 
@@ -79,11 +122,8 @@ test('calls event handler twice when like button is clicked twice', async () => 
   await user.click(likeButton)
   await user.click(likeButton)
 
-  expect(mockHandler).toHaveBeenCalledTimes(2)
+  expect(onLike).toHaveBeenCalledTimes(2)
 })
-
-
-
 
 test('calls createBlog handler with correct details when a new blog is created', async () => {
   const createBlog = vi.fn().mockResolvedValue(true)
