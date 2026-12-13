@@ -19,6 +19,20 @@ import styled from 'styled-components'
 
 
 
+
+const BlogListContainer = styled.main`
+  width: min(100% - 32px, 900px);
+  margin: 36px auto 60px;
+`
+
+const PageHeading = styled.h2`
+  margin: 0 0 24px;
+  color: #292d29;
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 600;
+`
+
 const Navigation = styled.nav`
   display: flex;
   align-items: center;
@@ -168,7 +182,7 @@ const LoginForm = ({
   handleLogin,
 }) => (
   <FormCard>
-    <FormHeading>Welcome back</FormHeading>
+    <FormHeading>Log in to application</FormHeading>
 
     <FormLayout onSubmit={handleLogin}>
       <FormField>
@@ -196,7 +210,7 @@ const LoginForm = ({
         />
       </FormField>
 
-      <PrimaryButton type="submit">Log in</PrimaryButton>
+      <PrimaryButton type="submit">login</PrimaryButton>
     </FormLayout>
   </FormCard>
 )
@@ -380,9 +394,10 @@ const App = () => {
       <Routes>
         <Route
           path="/"
+
           element={
-            <div>
-              <h2>blogs</h2>
+            <BlogListContainer>
+              <PageHeading>Blogs</PageHeading>
 
               {sortedBlogs.map(blog => (
                 <Blog
@@ -393,8 +408,9 @@ const App = () => {
                   currentUser={user}
                 />
               ))}
-            </div>
+            </BlogListContainer>
           }
+
         />
 
         <Route

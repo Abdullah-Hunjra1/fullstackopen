@@ -124,7 +124,7 @@ const BlogForm = ({ createBlog, cancel }) => {
 
   return (
     <FormCard>
-      <FormHeading>Create a new blog</FormHeading>
+      <FormHeading>Create new blog</FormHeading>
 
       <FormLayout onSubmit={handleSubmit}>
         <FormField>
