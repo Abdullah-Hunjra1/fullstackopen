@@ -10,6 +10,7 @@ import {
 
 import Blog from './components/Blog'
 import BlogDetails from './components/BlogDetails'
+import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
@@ -68,13 +69,15 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    blogService.getAll().then(blogs => {
-      setBlogs(blogs)
-      setBlogsLoaded(true)
-    }).catch(error => {
-      console.error('Fetching blogs failed', error)
-      setBlogsLoaded(true)
-    })
+    blogService.getAll()
+      .then(blogs => {
+        setBlogs(blogs)
+        setBlogsLoaded(true)
+      })
+      .catch(error => {
+        console.error('Fetching blogs failed', error)
+        setBlogsLoaded(true)
+      })
   }, [])
 
   const showNotification = (message, type = 'success') => {
@@ -113,6 +116,25 @@ const App = () => {
     window.localStorage.removeItem('loggedBloglistUser')
     setUser(null)
     navigate('/')
+  }
+
+  const handleCreateBlog = async (newBlog) => {
+    try {
+      const createdBlog = await blogService.create(newBlog, user.token)
+
+      setBlogs(blogs.concat(createdBlog))
+
+      showNotification(
+        `A new blog "${createdBlog.title}" by ${createdBlog.author} added`,
+        'success'
+      )
+
+      navigate('/')
+      return true
+    } catch {
+      showNotification('Creating blog failed', 'error')
+      return false
+    }
   }
 
   const handleLike = async (blog) => {
@@ -156,6 +178,8 @@ const App = () => {
         `Blog "${blog.title}" removed`,
         'success'
       )
+
+      navigate('/')
     } catch {
       showNotification('Deleting blog failed', 'error')
     }
@@ -172,6 +196,12 @@ const App = () => {
 
         {user ? (
           <>
+            <Link to="/add">create new blog
+              <BlogForm
+                createBlog={handleCreateBlog}
+                cancel={() => navigate('/')}
+              />
+            </Link>{' '}
             {user.name} logged in{' '}
             <button onClick={handleLogout}>logout</button>
           </>
@@ -215,6 +245,20 @@ const App = () => {
               onLike={handleLike}
               onDelete={handleDelete}
             />
+          }
+        />
+
+        <Route
+          path="/add"
+          element={
+            user ? (
+              <div>
+                <h2>Create new blog</h2>
+                <BlogForm createBlog={handleCreateBlog} />
+              </div>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
