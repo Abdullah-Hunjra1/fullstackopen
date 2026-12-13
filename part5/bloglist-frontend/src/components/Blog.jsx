@@ -1,132 +1,127 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 
 const BlogCard = styled.article`
-  padding: 18px 20px;
-  margin-bottom: 12px;
-  background: #fffefa;
-  border: 1px solid #e5e3da;
-  border-radius: 6px;
-  transition: border-color 150ms ease;
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid #e6ebe3;
+  border-radius: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 
   &:hover {
-    border-color: #bdcbbd;
+    border-color: #cbd8c9;
+    box-shadow: 0 8px 24px rgba(35, 54, 38, 0.045);
+    transform: translateY(-1px);
   }
+
+  @media (max-width: 520px) { padding: 17px; }
 `
 
 const BlogSummary = styled.div`
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
+
+  @media (max-width: 520px) { flex-wrap: wrap; }
 `
 
 const BlogTitle = styled(Link)`
-  color: #292d29;
-  font-size: 16px;
-  font-weight: 600;
+  min-width: 0;
+  color: #273329;
   text-decoration: none;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
 
-  &:hover {
-    color: #315b40;
-  }
+  &:hover { color: #315b43; }
 `
 
 const Author = styled.span`
-  color: #777b73;
-  font-size: 14px;
+  color: #8a9489;
+  font-size: 11px;
+  white-space: nowrap;
+
+  &::before { content: '·'; margin-right: 10px; color: #c1c9bf; }
+`
+
+const ViewButton = styled.button`
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 7px 12px;
+  color: #315b43;
+  background: #f4f7f2;
+  border: 1px solid #e3eae0;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+
+  &:hover { background: #eaf1e8; border-color: #d2dfcf; }
 `
 
 const Details = styled.div`
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid #ecebe5;
-  color: #555b53;
-  font-size: 14px;
-  line-height: 1.7;
+  border-top: 1px solid #edf0eb;
+  color: #737f73;
+  font-size: 12px;
+  line-height: 1.8;
 
-  p {
-    margin: 8px 0;
-    overflow-wrap: anywhere;
-  }
+  p { margin: 8px 0; overflow-wrap: anywhere; }
+  a { color: #315b43; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+`
 
-  a {
-    color: #315b40;
-  }
+const DetailActions = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
 `
 
 const ActionButton = styled.button`
-  padding: 7px 13px;
-  color: ${({ $primary }) => $primary ? '#fff' : '#315b40'};
-  background: ${({ $primary }) => $primary ? '#315b40' : 'transparent'};
-  border: 1px solid #315b40;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 600;
+  min-height: 32px;
+  padding: 0 12px;
+  color: ${({ $danger, $primary }) => $danger ? '#a14d45' : $primary ? '#fff' : '#526252'};
+  background: ${({ $danger, $primary }) => $primary ? '#315b43' : $danger ? '#fff8f7' : '#fff'};
+  border: 1px solid ${({ $danger, $primary }) => $primary ? '#315b43' : $danger ? '#f0d9d5' : '#e1e8df'};
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
 
   &:hover {
-    color: #fff;
-    background: #254832;
+    color: ${({ $danger }) => $danger ? '#fff' : '#fff'};
+    background: ${({ $danger }) => $danger ? '#a14d45' : '#244632'};
+    border-color: ${({ $danger }) => $danger ? '#a14d45' : '#244632'};
   }
 `
 
 const Blog = ({ blog, onLike, onDelete, currentUser }) => {
   const [showDetails, setShowDetails] = useState(false)
-
   const isOwner = blog.user?.username === currentUser?.username
 
   return (
     <BlogCard className="blog">
       <BlogSummary className="blog-summary">
-        <BlogTitle to={`/blogs/${blog.id}`}>
-          {blog.title}
-        </BlogTitle>
-
+        <BlogTitle to={`/blogs/${blog.id}`}>{blog.title}</BlogTitle>
         <Author>{blog.author}</Author>
-
-        <ActionButton
-          type="button"
-          onClick={() => setShowDetails(!showDetails)}
-        >
+        <ViewButton type="button" onClick={() => setShowDetails(!showDetails)}>
           {showDetails ? 'hide' : 'view'}
-        </ActionButton>
+        </ViewButton>
       </BlogSummary>
 
       {showDetails && (
         <Details className="blog-details">
-          <p>
-            <a href={blog.url} target="_blank" rel="noreferrer">
-              {blog.url}
-            </a>
-          </p>
-
-          <p>
-            likes {blog.likes}{' '}
-            {currentUser && (
-              <ActionButton
-                type="button"
-                $primary
-                onClick={() => onLike(blog)}
-              >
-                like
-              </ActionButton>
-            )}
-          </p>
-
-          <p>
-            Added by: <span>{blog.user?.name}</span>
-          </p>
-
-          {isOwner && (
-            <ActionButton
-              type="button"
-              onClick={() => onDelete(blog)}
-            >
-              remove
-            </ActionButton>
-          )}
+          <p><a href={blog.url} target="_blank" rel="noreferrer">{blog.url}</a></p>
+          <p>likes {blog.likes}</p>
+          <p>Added by: <span>{blog.user?.name}</span></p>
+          <DetailActions>
+            {currentUser && <ActionButton type="button" $primary onClick={() => onLike(blog)}>like</ActionButton>}
+            {isOwner && <ActionButton type="button" $danger onClick={() => onDelete(blog)}>remove</ActionButton>}
+          </DetailActions>
         </Details>
       )}
     </BlogCard>

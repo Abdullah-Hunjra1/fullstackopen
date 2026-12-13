@@ -1,104 +1,102 @@
-
 import { useState } from 'react'
 import styled from 'styled-components'
 
 const FormCard = styled.section`
-  width: min(100% - 32px, 520px);
-  margin: 28px auto 64px;
-  padding: 36px;
-  background: #fffefa;
-  border: 1px solid #e5e3da;
-  border-radius: 8px;
-  box-shadow: 0 8px 28px rgba(39, 45, 39, 0.045);
+  width: min(100%, 650px);
+  margin: 0 auto 40px;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #e6ebe3;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(37, 54, 39, 0.035);
+
+  @media (max-width: 560px) { padding: 22px 18px; }
 `
 
 const FormHeading = styled.h2`
-  margin: 0 0 28px;
-  color: #292d29;
-  font-family: 'Playfair Display', serif;
-  font-size: 28px;
-  font-weight: 600;
+  margin: 0 0 7px;
+  color: #29362b;
+  font-family: 'Manrope', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.5px;
 `
 
+const FormCopy = styled.p`
+  margin: 0 0 24px;
+  color: #879186;
+  font-size: 12px;
+  line-height: 1.6;
+`
+
 const FormLayout = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  gap: 18px;
 `
 
 const FormField = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  gap: 7px;
 `
 
 const FormLabel = styled.label`
-  color: #454b44;
-  font-size: 13px;
-  font-weight: 600;
+  color: #59665a;
+  font-size: 11px;
+  font-weight: 800;
 `
 
 const FormInput = styled.input`
   width: 100%;
-  min-height: 46px;
-  padding: 11px 13px;
-  color: #292d29;
-  background: #fff;
-  border: 1px solid #d9dcd3;
-  border-radius: 5px;
+  min-height: 45px;
+  padding: 0 13px;
+  color: #29362b;
+  background: #fbfcfa;
+  border: 1px solid #dfe6dc;
+  border-radius: 8px;
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  font-size: 12px;
+  transition: border 150ms ease, box-shadow 150ms ease;
 
   &:focus {
-    border-color: #426b50;
-    box-shadow: 0 0 0 3px rgba(66, 107, 80, 0.12);
+    background: #fff;
+    border-color: #6d9273;
+    box-shadow: 0 0 0 3px rgba(49, 91, 67, 0.1);
   }
 `
 
 const ButtonRow = styled.div`
   display: flex;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 10px;
+  margin-top: 5px;
 
-  @media (max-width: 420px) {
-    flex-direction: column;
-  }
+  @media (max-width: 420px) { flex-direction: column; }
 `
 
 const PrimaryButton = styled.button`
-  min-height: 44px;
-  padding: 10px 20px;
+  min-height: 41px;
+  padding: 0 18px;
   color: #fff;
-  background: #315b40;
-  border: 1px solid #315b40;
-  border-radius: 5px;
-  font-weight: 600;
-  transition: background 150ms ease;
+  background: #315b43;
+  border: 1px solid #315b43;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
 
-  &:hover {
-    background: #254832;
-  }
-
-  &:focus-visible {
-    outline: 3px solid rgba(49, 91, 64, 0.25);
-    outline-offset: 2px;
-  }
+  &:hover { background: #244632; }
+  &:focus-visible { outline: 3px solid rgba(49, 91, 67, 0.2); outline-offset: 2px; }
 `
 
 const SecondaryButton = styled.button`
-  min-height: 44px;
-  padding: 10px 20px;
-  color: #454b44;
-  background: transparent;
-  border: 1px solid #d9dcd3;
-  border-radius: 5px;
-  font-weight: 600;
-  transition: background 150ms ease;
+  min-height: 41px;
+  padding: 0 18px;
+  color: #5e6b5e;
+  background: #fff;
+  border: 1px solid #e0e7dd;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
 
-  &:hover {
-    background: #f1f0e9;
-  }
+  &:hover { background: #f5f7f3; }
 `
 
 const BlogForm = ({ createBlog, cancel }) => {
@@ -108,13 +106,7 @@ const BlogForm = ({ createBlog, cancel }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-
-    const success = await createBlog({
-      title,
-      author,
-      url,
-    })
-
+    const success = await createBlog({ title, author, url })
     if (success) {
       setTitle('')
       setAuthor('')
@@ -125,7 +117,7 @@ const BlogForm = ({ createBlog, cancel }) => {
   return (
     <FormCard>
       <FormHeading>Create new blog</FormHeading>
-
+      <FormCopy>Give your entry a clear title and add the original source.</FormCopy>
       <FormLayout onSubmit={handleSubmit}>
         <FormField>
           <FormLabel htmlFor="blog-title">Title</FormLabel>
@@ -134,10 +126,10 @@ const BlogForm = ({ createBlog, cancel }) => {
             name="title"
             value={title}
             onChange={({ target }) => setTitle(target.value)}
+            placeholder="e.g. The future of web development"
             required
           />
         </FormField>
-
         <FormField>
           <FormLabel htmlFor="blog-author">Author</FormLabel>
           <FormInput
@@ -145,10 +137,10 @@ const BlogForm = ({ createBlog, cancel }) => {
             name="author"
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
+            placeholder="Author name"
             required
           />
         </FormField>
-
         <FormField>
           <FormLabel htmlFor="blog-url">URL</FormLabel>
           <FormInput
@@ -157,15 +149,13 @@ const BlogForm = ({ createBlog, cancel }) => {
             type="url"
             value={url}
             onChange={({ target }) => setUrl(target.value)}
+            placeholder="https://example.com/article"
             required
           />
         </FormField>
-
         <ButtonRow>
           <PrimaryButton type="submit">create</PrimaryButton>
-          <SecondaryButton type="button" onClick={cancel}>
-            Cancel
-          </SecondaryButton>
+          <SecondaryButton type="button" onClick={cancel}>Cancel</SecondaryButton>
         </ButtonRow>
       </FormLayout>
     </FormCard>
