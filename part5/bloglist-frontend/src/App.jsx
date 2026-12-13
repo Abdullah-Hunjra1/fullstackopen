@@ -1,11 +1,50 @@
 
 import { useState, useEffect } from 'react'
+import {
+  Link,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from 'react-router-dom'
+
 import Blog from './components/Blog'
-import BlogForm from './components/BlogForm'
+import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
-import Notification from './components/Notification'
+const LoginForm = ({
+  username,
+  password,
+  setUsername,
+  setPassword,
+  handleLogin,
+}) => (
+  <div>
+    <h2>Log in to application</h2>
+
+    <form onSubmit={handleLogin}>
+      <div>
+        username
+        <input
+          value={username}
+          onChange={({ target }) => setUsername(target.value)}
+        />
+      </div>
+
+      <div>
+        password
+        <input
+          type="password"
+          value={password}
+          onChange={({ target }) => setPassword(target.value)}
+        />
+      </div>
+
+      <button type="submit">login</button>
+    </form>
+  </div>
+)
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -15,14 +54,14 @@ const App = () => {
 
   const [notification, setNotification] = useState(null)
   const [notificationType, setNotificationType] = useState('success')
-  const [showBlogForm, setShowBlogForm] = useState(false)
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBloglistUser')
 
     if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON)
-      setUser(user)
+      setUser(JSON.parse(loggedUserJSON))
     }
   }, [])
 
@@ -31,6 +70,15 @@ const App = () => {
       setBlogs(blogs)
     })
   }, [])
+
+  const showNotification = (message, type = 'success') => {
+    setNotification(message)
+    setNotificationType(type)
+
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
+  }
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -41,72 +89,25 @@ const App = () => {
         password,
       })
 
-      setUser(loggedInUser)
       window.localStorage.setItem(
         'loggedBloglistUser',
         JSON.stringify(loggedInUser)
       )
+
+      setUser(loggedInUser)
       setUsername('')
       setPassword('')
+
+      navigate('/')
     } catch {
-      console.log('Login failed')
+      showNotification('Wrong username or password', 'error')
     }
-  }
-
-  if (user === null) {
-    return (
-      <div>
-        <h2>Log in to application</h2>
-
-        <form onSubmit={handleLogin}>
-          <div>
-            username
-            <input
-              value={username}
-              onChange={({ target }) => setUsername(target.value)}
-            />
-          </div>
-
-          <div>
-            password
-            <input
-              type="password"
-              value={password}
-              onChange={({ target }) => setPassword(target.value)}
-            />
-          </div>
-
-          <button type="submit">login</button>
-        </form>
-      </div>
-    )
   }
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedBloglistUser')
     setUser(null)
-  }
-
-  const handleCreateBlog = async (newBlog) => {
-    try {
-      const createdBlog = await blogService.create(
-        newBlog,
-        user.token
-      )
-
-      setBlogs(blogs.concat(createdBlog))
-      setShowBlogForm(false)
-
-      showNotification(
-        `A new blog "${createdBlog.title}" by ${createdBlog.author} added`,
-        'success'
-      )
-
-      return true
-    } catch {
-      showNotification('Creating blog failed', 'error')
-      return false
-    }
+    navigate('/')
   }
 
   const handleLike = async (blog) => {
@@ -153,53 +154,72 @@ const App = () => {
     }
   }
 
-  const showNotification = (message, type = 'success') => {
-    setNotification(message)
-    setNotificationType(type)
-
-    setTimeout(() => {
-      setNotification(null)
-    }, 5000)
-  }
+  const sortedBlogs = [...blogs].sort(
+    (a, b) => b.likes - a.likes
+  )
 
   return (
     <div>
-      <h2>blogs</h2>
+      <nav>
+        <Link to="/">blogs</Link>{' '}
+
+        {user ? (
+          <>
+            {user.name} logged in{' '}
+            <button onClick={handleLogout}>logout</button>
+          </>
+        ) : (
+          <Link to="/login">login</Link>
+        )}
+      </nav>
 
       <Notification
         message={notification}
         type={notificationType}
       />
 
-      <p>
-        {user.name} logged in
-        <button onClick={handleLogout}>logout</button>
-      </p>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <div>
+              <h2>blogs</h2>
 
-      {!showBlogForm && (
-        <button onClick={() => setShowBlogForm(true)}>
-          create new blog
-        </button>
-      )}
-
-      {showBlogForm && (
-        <BlogForm
-          createBlog={handleCreateBlog}
-          cancel={() => setShowBlogForm(false)}
+              {sortedBlogs.map(blog => (
+                <Blog
+                  key={blog.id}
+                  blog={blog}
+                  onLike={handleLike}
+                  onDelete={handleDelete}
+                  currentUser={user}
+                />
+              ))}
+            </div>
+          }
         />
-      )}
 
-      {[...blogs]
-        .sort((a, b) => b.likes - a.likes)
-        .map(blog =>
-          <Blog
-            key={blog.id}
-            blog={blog}
-            onLike={handleLike}
-            onDelete={handleDelete}
-            currentUser={user}
-          />
-        )}
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <LoginForm
+                username={username}
+                password={password}
+                setUsername={setUsername}
+                setPassword={setPassword}
+                handleLogin={handleLogin}
+              />
+            )
+          }
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
     </div>
   )
 }
