@@ -14,6 +14,84 @@ import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import styled from 'styled-components'
+
+
+
+const FormCard = styled.section`
+  width: min(100% - 32px, 440px);
+  margin: 64px auto;
+  padding: 36px;
+  background: #fffefa;
+  border: 1px solid #e5e3da;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(39, 45, 39, 0.045);
+`
+
+const FormHeading = styled.h2`
+  margin: 0 0 28px;
+  color: #292d29;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+`
+
+const FormLayout = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+`
+
+const FormField = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`
+
+const FormLabel = styled.label`
+  color: #454b44;
+  font-size: 13px;
+  font-weight: 600;
+`
+
+const FormInput = styled.input`
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  color: #292d29;
+  background: #fff;
+  border: 1px solid #d9dcd3;
+  border-radius: 5px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+
+  &:focus {
+    border-color: #426b50;
+    box-shadow: 0 0 0 3px rgba(66, 107, 80, 0.12);
+  }
+`
+
+const PrimaryButton = styled.button`
+  min-height: 46px;
+  padding: 11px 20px;
+  color: #fff;
+  background: #315b40;
+  border: 1px solid #315b40;
+  border-radius: 5px;
+  font-weight: 600;
+  transition: background 150ms ease, border-color 150ms ease;
+
+  &:hover {
+    background: #254832;
+    border-color: #254832;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(49, 91, 64, 0.25);
+    outline-offset: 2px;
+  }
+`
 
 const LoginForm = ({
   username,
@@ -22,31 +100,40 @@ const LoginForm = ({
   setPassword,
   handleLogin,
 }) => (
-  <div>
-    <h2>Log in to application</h2>
+  <FormCard>
+    <FormHeading>Welcome back</FormHeading>
 
-    <form onSubmit={handleLogin}>
-      <div>
-        username
-        <input
+    <FormLayout onSubmit={handleLogin}>
+      <FormField>
+        <FormLabel htmlFor="login-username">Username</FormLabel>
+        <FormInput
+          id="login-username"
+          name="username"
           value={username}
           onChange={({ target }) => setUsername(target.value)}
+          autoComplete="username"
+          required
         />
-      </div>
+      </FormField>
 
-      <div>
-        password
-        <input
+      <FormField>
+        <FormLabel htmlFor="login-password">Password</FormLabel>
+        <FormInput
+          id="login-password"
+          name="password"
           type="password"
           value={password}
           onChange={({ target }) => setPassword(target.value)}
+          autoComplete="current-password"
+          required
         />
-      </div>
+      </FormField>
 
-      <button type="submit">login</button>
-    </form>
-  </div>
+      <PrimaryButton type="submit">Log in</PrimaryButton>
+    </FormLayout>
+  </FormCard>
 )
+
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -248,8 +335,11 @@ const App = () => {
           element={
             user ? (
               <div>
-                <h2>Create new blog</h2>
-                <BlogForm createBlog={handleCreateBlog} />
+
+                <BlogForm
+                  createBlog={handleCreateBlog}
+                  cancel={() => navigate('/')}
+                />
               </div>
             ) : (
               <Navigate to="/login" replace />
