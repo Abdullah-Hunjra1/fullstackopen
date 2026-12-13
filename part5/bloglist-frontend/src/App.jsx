@@ -196,12 +196,7 @@ const App = () => {
 
         {user ? (
           <>
-            <Link to="/add">create new blog
-              <BlogForm
-                createBlog={handleCreateBlog}
-                cancel={() => navigate('/')}
-              />
-            </Link>{' '}
+            <Link to="/add">create new blog</Link>{' '}
             {user.name} logged in{' '}
             <button onClick={handleLogout}>logout</button>
           </>
